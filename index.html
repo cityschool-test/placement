@@ -64,6 +64,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz4hPYOpxkpy6W98GAfSMN5
 const JNSP = '🤷 Je ne sais pas / I don’t know';
 const NIVEAUX = { 'Initiation':'Découverte', 'Pré-A1':'Premiers pas', 'A1':'Débutant', 'A2':'Élémentaire', 'B1':'Intermédiaire', 'B2':'Avancé', 'C1':'Très avancé' };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* Lien à part pour les adultes : …/placement/adultes/ (redirige ici avec ?adultes) */
+const MODE_ADULTES = /(^|[?&])adultes\b/.test(location.search);
 
 const etat = { tests:[], testChoisi:null, session:null, test:null, pages:[], page:0, reponses:{}, ecrit:[], oral:{ lecture:{}, libre:{}, micro:false }, essais:{}, ecoutes:{}, audios:{}, enreg:{}, enregP:[] };
 const $ = (s, el=document) => el.querySelector(s);
@@ -84,17 +86,19 @@ function api(payload) {
 async function accueil() {
   let r;
   try { r = await api({ action:'tests' }); } catch (e) { app.innerHTML = '<div class="carte erreur">Connexion impossible. Vérifie Internet puis recharge la page.</div>'; return; }
-  etat.tests = r.tests;
+  etat.tests = r.tests.filter(t => MODE_ADULTES ? t.adulte : !t.adulte);
   app.innerHTML = `
     <div class="carte">
       <h1>Welcome! Bienvenue 👋</h1>
-      <p>Ce test n’est <b>pas une note</b> : il sert à trouver le groupe qui te correspond. Les questions deviennent de plus en plus difficiles, c’est normal.
+      ${MODE_ADULTES ? `<p>Ce test n’est <b>pas un examen</b> : il sert à trouver le cours d’anglais qui vous correspond. Les questions deviennent de plus en plus difficiles, c’est normal.
+      Si vous ne savez pas, choisissez <b>« ${h(JNSP)} »</b> plutôt que de deviner.</p>
+      <p class="mut">Vous allez écouter, lire, écrire et parler en anglais (micro nécessaire). Durée : 30 à 50 minutes. Pas de dictionnaire, de traducteur ni d’IA.</p>` : `<p>Ce test n’est <b>pas une note</b> : il sert à trouver le groupe qui te correspond. Les questions deviennent de plus en plus difficiles, c’est normal.
       Si tu ne sais pas, choisis <b>« ${h(JNSP)} »</b> plutôt que de deviner.</p>
-      <p class="mut">Tu vas écouter, lire, écrire et parler en anglais (micro nécessaire). Durée : 30 à 50 minutes. Pas de dictionnaire, de traducteur ni d’IA.</p>
+      <p class="mut">Tu vas écouter, lire, écrire et parler en anglais (micro nécessaire). Durée : 30 à 50 minutes. Pas de dictionnaire, de traducteur ni d’IA.</p>`}
       ${SR ? '' : '<p class="erreur">⚠️ Ce navigateur ne permet pas l’oral automatique. Utilise Google Chrome si possible.</p>'}
     </div>
     <div class="carte">
-      <h2>1. Choisis ton test</h2>
+      <h2>${MODE_ADULTES ? '1. Votre niveau d’anglais' : '1. Choisis ton test'}</h2>
       <div class="tests">${etat.tests.map(t => `<button data-t="${t.id}"><b>${h(t.nom)}</b><span class="mut">${h(t.public)}</span></button>`).join('')}</div>
       <label class="champ cache" id="zoneEstime" style="margin-top:14px"><span>Votre niveau d’anglais (estimation) · Your estimated level</span>
         <select id="estime"><option value="1">🤷 Je ne sais pas / I don’t know</option><option value="2">Débutant : je connais peu ou pas d’anglais / Beginner</option><option value="3">Intermédiaire : je me débrouille / Intermediate</option></select></label>
@@ -102,8 +106,8 @@ async function accueil() {
         <select id="version"><option value="">🎲 Au hasard (conseillé)</option><option value="1">Test 1</option><option value="2">Test 2</option><option value="3">Test 3</option></select></label>
     </div>
     <div class="carte">
-      <h2>2. Tes informations</h2>
-      <label class="champ"><span>🔑 Code d’accès (donné par ton professeur)</span><input type="text" id="code" autocomplete="off"></label>
+      <h2>${MODE_ADULTES ? '2. Vos informations' : '2. Tes informations'}</h2>
+      <label class="champ"><span>🔑 Code d’accès ${MODE_ADULTES ? '(reçu par message de City School)' : '(donné par ton professeur)'}</span><input type="text" id="code" autocomplete="off"></label>
       <label class="champ"><span>Prénom / First name</span><input type="text" id="prenom" autocomplete="off"></label>
       <label class="champ"><span>Nom / Last name</span><input type="text" id="nom" autocomplete="off"></label>
       <label class="champ"><span id="lblClasse">Classe / School year</span><select id="classe"><option value="">— Choisis d’abord ton test —</option></select></label>
@@ -121,6 +125,11 @@ async function accueil() {
     $('#zoneVersion').classList.toggle('cache', !!t.adulte);
     $('#lblClasse').textContent = t.adulte ? 'Profil (étudiant, salarié, parent…) / Profile' : 'Classe / School year';
   });
+  if (MODE_ADULTES) {   // un seul test : présélectionné, les cartes sont masquées
+    const b = app.querySelector('.tests button');
+    if (b) b.click();
+    app.querySelector('.tests').classList.add('cache');
+  }
   $('#go').onclick = demarrer;
 }
 
