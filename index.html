@@ -96,7 +96,9 @@ async function accueil() {
     <div class="carte">
       <h2>1. Choisis ton test</h2>
       <div class="tests">${etat.tests.map(t => `<button data-t="${t.id}"><b>${h(t.nom)}</b><span class="mut">${h(t.public)}</span></button>`).join('')}</div>
-      <label class="champ" style="margin-top:14px"><span>Version du test <span class="mut">(à régler par l’accueil seulement si un frère, une sœur ou un ami a déjà passé le test)</span></span>
+      <label class="champ cache" id="zoneEstime" style="margin-top:14px"><span>Votre niveau d’anglais (estimation) · Your estimated level</span>
+        <select id="estime"><option value="1">🤷 Je ne sais pas / I don’t know</option><option value="2">Débutant : je connais peu ou pas d’anglais / Beginner</option><option value="3">Intermédiaire : je me débrouille / Intermediate</option></select></label>
+      <label class="champ" id="zoneVersion" style="margin-top:14px"><span>Version du test <span class="mut">(à régler par l’accueil seulement si un frère, une sœur ou un ami a déjà passé le test)</span></span>
         <select id="version"><option value="">🎲 Au hasard (conseillé)</option><option value="1">Test 1</option><option value="2">Test 2</option><option value="3">Test 3</option></select></label>
     </div>
     <div class="carte">
@@ -104,7 +106,7 @@ async function accueil() {
       <label class="champ"><span>🔑 Code d’accès (donné par ton professeur)</span><input type="text" id="code" autocomplete="off"></label>
       <label class="champ"><span>Prénom / First name</span><input type="text" id="prenom" autocomplete="off"></label>
       <label class="champ"><span>Nom / Last name</span><input type="text" id="nom" autocomplete="off"></label>
-      <label class="champ"><span>Classe / School year</span><select id="classe"><option value="">— Choisis d’abord ton test —</option></select></label>
+      <label class="champ"><span id="lblClasse">Classe / School year</span><select id="classe"><option value="">— Choisis d’abord ton test —</option></select></label>
       <label class="champ"><span>Je passe le test…</span><select id="mode"><option>Sur place, à City School</option><option>À distance, en visio</option></select></label>
       <label class="champ"><span>Nom du professeur (facultatif)</span><input type="text" id="prof" autocomplete="off"></label>
       <button class="btn or" id="go">Commencer le test →</button>
@@ -115,18 +117,21 @@ async function accueil() {
     etat.testChoisi = b.dataset.t;
     const t = etat.tests.find(x => x.id === b.dataset.t);
     $('#classe').innerHTML = t.classes.map(c => `<option>${h(c)}</option>`).join('');
+    $('#zoneEstime').classList.toggle('cache', !t.adulte);
+    $('#zoneVersion').classList.toggle('cache', !!t.adulte);
+    $('#lblClasse').textContent = t.adulte ? 'Profil (étudiant, salarié, parent…) / Profile' : 'Classe / School year';
   });
   $('#go').onclick = demarrer;
 }
 
 async function demarrer() {
   const err = $('#err'); err.textContent = '';
-  if (!etat.testChoisi) { err.textContent = 'Choisis ton test (Primaire, Collège ou Lycée).'; return; }
+  if (!etat.testChoisi) { err.textContent = 'Choisis ton test (Primaire, Collège, Lycée ou Adultes).'; return; }
   const v = id => $('#' + id).value.trim();
   if (!v('code') || !v('prenom') || !v('nom')) { err.textContent = 'Remplis le code, ton prénom et ton nom.'; return; }
   $('#go').disabled = true; $('#go').textContent = 'Chargement…';
   let r;
-  try { r = await api({ action:'start', test:etat.testChoisi, code:v('code'), prenom:v('prenom'), nom:v('nom'), classe:v('classe'), mode:v('mode'), prof:v('prof'), version:$('#version').value }); }
+  try { r = await api({ action:'start', test:etat.testChoisi, code:v('code'), prenom:v('prenom'), nom:v('nom'), classe:v('classe'), mode:v('mode'), prof:v('prof'), version: (etat.tests.find(x => x.id === etat.testChoisi) || {}).adulte ? $('#estime').value : $('#version').value }); }
   catch (e) { r = { ok:false, erreur:'Connexion impossible. Réessaie.' }; }
   if (!r.ok) { err.textContent = r.erreur; $('#go').disabled = false; $('#go').textContent = 'Commencer le test →'; return; }
   etat.session = r.session; etat.test = r.test;
