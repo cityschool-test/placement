@@ -92,9 +92,9 @@ async function accueil() {
       <h1>Welcome! Bienvenue 👋</h1>
       ${MODE_ADULTES ? `<p>Ce test n’est <b>pas un examen</b> : il sert à trouver le cours d’anglais qui vous correspond. Les questions deviennent de plus en plus difficiles, c’est normal.
       Si vous ne savez pas, choisissez <b>« ${h(JNSP)} »</b> plutôt que de deviner.</p>
-      <p class="mut">Vous allez écouter, lire, écrire et parler en anglais (micro nécessaire). Durée : 30 à 50 minutes. Pas de dictionnaire, de traducteur ni d’IA.</p>` : `<p>Ce test n’est <b>pas une note</b> : il sert à trouver le groupe qui te correspond. Les questions deviennent de plus en plus difficiles, c’est normal.
+      <p class="mut">Vous allez lire, écouter, écrire et parler en anglais (micro nécessaire). Durée : 30 à 50 minutes. Pas de dictionnaire, de traducteur ni d’IA.</p>` : `<p>Ce test n’est <b>pas une note</b> : il sert à trouver le groupe qui te correspond. Les questions deviennent de plus en plus difficiles, c’est normal.
       Si tu ne sais pas, choisis <b>« ${h(JNSP)} »</b> plutôt que de deviner.</p>
-      <p class="mut">Tu vas écouter, lire, écrire et parler en anglais (micro nécessaire). Durée : 30 à 50 minutes. Pas de dictionnaire, de traducteur ni d’IA.</p>`}
+      <p class="mut">Tu vas lire, écouter, écrire et parler en anglais (micro nécessaire). Durée : 30 à 50 minutes. Pas de dictionnaire, de traducteur ni d’IA.</p>`}
       ${SR ? '' : '<p class="erreur">⚠️ Ce navigateur ne permet pas l’oral automatique. Utilise Google Chrome si possible.</p>'}
     </div>
     <div class="carte">
@@ -151,9 +151,13 @@ async function demarrer() {
 }
 
 /* ========================= PAGES ========================= */
+/* Ordre des parties (retour de Samy) : on commence par la langue et la lecture, l’écoute vient ensuite. */
+const ORDRE_PARTIES = { LANG: 0, CE: 1, CO: 2 };
 function construirePages() {
   const p = [];
-  etat.test.sections.forEach(sec => {
+  const secs = etat.test.sections.slice().sort((a, b) => (ORDRE_PARTIES[a.comp] ?? 9) - (ORDRE_PARTIES[b.comp] ?? 9));
+  secs.forEach((s0, k) => {
+    const sec = Object.assign({}, s0, { titre: String(s0.titre).replace(/\d+\.\s/, (k + 1) + '. ') });
     if (sec.pageParGroupe) sec.groupes.forEach((g, i) => p.push({ type:'qcm', sec, groupes:[g], rang:i+1, nb:sec.groupes.length }));
     else p.push({ type:'qcm', sec, groupes:sec.groupes });
   });
@@ -172,6 +176,7 @@ function afficherPage(i) {
   if (pg.type === 'qcm') pageQcm(pg);
   else if (pg.type === 'ecrit') pageEcrit();
   else pageOral();
+  if (etat.saut) { etat.saut = false; app.insertAdjacentHTML('afterbegin', '<div class="carte mut">👍 Pas de souci : la partie précédente devenait trop difficile, on passe directement à la suite.</div>'); }
 }
 
 function pageQcm(pg) {
@@ -344,6 +349,18 @@ $('#suivant').onclick = () => {
   if (pg.type === 'qcm') {
     const manque = pg.groupes.some(g => g.items.some(it => !etat.reponses[it.id]));
     if (manque) { $('#err').textContent = 'Réponds à toutes les questions (ou choisis « Je ne sais pas »).'; return; }
+    // Arrêt automatique : 2 pages de suite (textes ou écoutes) avec surtout « Je ne sais pas » → on saute la fin de cette partie.
+    const tropDur = q => { const its = q.groupes.flatMap(g => g.items); return its.filter(it => etat.reponses[it.id] === JNSP).length * 3 >= its.length * 2; };
+    const prec = etat.pages[etat.page - 1];
+    if (pg.nb > 1 && pg.rang >= 2 && pg.rang < pg.nb && prec && prec.sec === pg.sec && tropDur(pg) && tropDur(prec)) {
+      let j = etat.page + 1;
+      while (j < etat.pages.length && etat.pages[j].sec === pg.sec) {
+        etat.pages[j].groupes.forEach(g => g.items.forEach(it => { if (!etat.reponses[it.id]) etat.reponses[it.id] = JNSP; }));
+        j++;
+      }
+      etat.saut = true;
+      return afficherPage(j);
+    }
   }
   if (pg.type === 'oral') {
     const o = etat.test.oral;
