@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City School Algérie · English placement test</title>
+<style>
+  :root { --navy:#1f2a44; --gold:#c8961e; --gold-l:#fff4d9; --bg:#f3f6fb; --card:#fff; --txt:#1d2433; --mut:#5d6779; --ok:#1e8e3e; --err:#c5221f; --line:#dfe4ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--txt); font-size:17px; line-height:1.5; }
+  header { background:var(--navy); color:#fff; padding:14px 18px; display:flex; align-items:center; gap:12px; }
+  header .logo { font-weight:800; font-size:20px; letter-spacing:.3px; }
+  header .logo span { color:var(--gold); }
+  header .sous { opacity:.8; font-size:14px; }
+  #barre { height:6px; background:#dfe4ee; } #barre div { height:100%; width:0; background:var(--gold); transition:width .3s; }
+  main { max-width:760px; margin:0 auto; padding:18px 16px 90px; }
+  .carte { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin:14px 0; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:20px; margin:0 0 6px; } h3 { font-size:17px; margin:0 0 8px; }
+  .mut { color:var(--mut); font-size:15px; }
+  .texte { background:var(--gold-l); border-radius:10px; padding:14px; white-space:pre-wrap; }
+  label.ch { display:block; border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; margin:6px 0; cursor:pointer; background:#fff; }
+  label.ch:hover { border-color:var(--gold); }
+  label.ch input { margin-right:8px; transform:scale(1.15); }
+  label.ch.sel { border-color:var(--navy); background:#eef2fa; }
+  label.ch.jnsp { color:var(--mut); font-size:15px; }
+  .q { margin:18px 0 4px; font-weight:600; }
+  input[type=text], select, textarea { width:100%; font:inherit; padding:10px 12px; border:1.5px solid var(--line); border-radius:10px; background:#fff; }
+  textarea { min-height:150px; resize:vertical; }
+  .champ { margin:10px 0; } .champ > span { display:block; font-weight:600; margin-bottom:4px; font-size:15px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:10px; padding:12px 18px; font:inherit; font-weight:700; cursor:pointer; background:var(--navy); color:#fff; }
+  .btn.or { background:var(--gold); color:#1d1d1d; } .btn.clair { background:#e8ecf4; color:var(--navy); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn.rec { background:var(--err); }
+  .tests { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+  .tests button { text-align:left; border:2px solid var(--line); background:#fff; border-radius:12px; padding:14px; font:inherit; cursor:pointer; }
+  .tests button.sel { border-color:var(--gold); background:var(--gold-l); }
+  .tests b { display:block; font-size:18px; }
+  .nav { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; }
+  .nav .info { color:var(--mut); font-size:14px; }
+  .erreur { color:var(--err); font-weight:600; margin-top:8px; }
+  .audio { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .pastille { display:inline-block; min-width:64px; text-align:center; padding:4px 10px; border-radius:999px; font-weight:800; background:var(--navy); color:#fff; }
+  .rec-zone { border:1.5px dashed var(--line); border-radius:12px; padding:14px; margin:10px 0; }
+  .rec-zone.fait { border-style:solid; border-color:var(--ok); }
+  .transcr { color:var(--mut); font-style:italic; margin-top:6px; min-height:1.4em; }
+  .resultat { text-align:center; }
+  .grand { font-size:56px; font-weight:900; color:var(--navy); margin:4px 0; }
+  .ligne { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .spinner { width:46px; height:46px; border:5px solid var(--line); border-top-color:var(--gold); border-radius:50%; animation:t 1s linear infinite; margin:20px auto; }
+  @keyframes t { to { transform:rotate(360deg); } }
+  .cache { display:none !important; }
+  /* ===== City School Algérie : arabe (droite à gauche) + couleurs de l’Algérie ===== */
+  :root { --gold:#006233; --gold-l:#e8f5ee; --dz-rouge:#d21034; }
+  body { font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",system-ui,sans-serif; }
+  header { border-bottom:5px solid var(--dz-rouge); }
+  header .logo { direction:ltr; } header .logo span { color:#e0b040; }
+  header .logo span.dz { color:#fff; background:#006233; border:1px solid #fff; border-radius:6px; padding:1px 8px; font-size:14px; margin-left:8px; letter-spacing:.5px; }
+  #barre { background:linear-gradient(90deg,#006233 0 50%,#ffffff 50% 100%); }
+  .btn.or { color:#fff; } .tests button { text-align:start; }
+  label.ch input { margin-right:0; margin-inline-end:8px; }
+  .pastille { background:#006233; }
+  @media (max-width:480px){ body{font-size:16px;} .grand{font-size:44px;} }
+</style>
+</head>
+<body>
+<header><div class="logo">city <span>school</span><span class="dz">ALGÉRIE 🇩🇿</span></div><div class="sous">English placement test · اختبار تحديد المستوى</div></header>
+<div id="barre"><div></div></div>
+<main id="app"><div class="spinner"></div></main>
+<div class="nav cache" id="nav"><button class="btn clair" id="precedent">→ رجوع</button><span class="info" id="pageinfo"></span><button class="btn or" id="suivant">التالي ←</button></div>
+
+<script>
+/* Adresse de l’API Apps Script : utilisée seulement quand la page est hébergée hors de Google (GitHub Pages). */
+const API_URL = 'https://script.google.com/macros/s/AKfycbz4hPYOpxkpy6W98GAfSMN5QiaSIQZoTbir815V_9HefoQpuu8MLuietRBHcuYiVBmR/exec';
+const JNSP = '🤷 لا أعرف / I don’t know';
+const NIVEAUX = { 'Initiation':'اكتشاف', 'Pré-A1':'خطوات أولى', 'A1':'مبتدئ', 'A2':'أساسي', 'B1':'متوسط', 'B2':'متقدم', 'C1':'متقدم جدًّا' };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* City School Algérie : page en arabe (…/placement/algerie/), adultes : …/placement/algerie/adultes/ (redirige ici avec ?adultes) */
+const MODE_ADULTES = /(^|[?&])adultes\b/.test(location.search);
+
+const etat = { tests:[], testChoisi:null, session:null, test:null, pages:[], page:0, reponses:{}, ecrit:[], oral:{ lecture:{}, libre:{}, micro:false }, essais:{}, ecoutes:{}, audios:{}, enreg:{}, enregP:[] };
+const $ = (s, el=document) => el.querySelector(s);
+const app = $('#app');
+const h = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function api(payload) {
+  return new Promise((ok, ko) => {
+    if (window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(t => ok(JSON.parse(t))).withFailureHandler(ko).api(JSON.stringify(payload));
+    } else {
+      fetch(API_URL, { method:'POST', body: JSON.stringify(payload) }).then(r => r.json()).then(ok, ko);
+    }
+  });
+}
+
+/* ========================= ACCUEIL ========================= */
+async function accueil() {
+  let r;
+  try { r = await api({ action:'tests', pays:'DZ' }); } catch (e) { app.innerHTML = '<div class="carte erreur">تعذّر الاتصال. تحقّق من الإنترنت ثم أعد تحميل الصفحة.</div>'; return; }
+  etat.tests = r.tests.filter(t => MODE_ADULTES ? t.adulte : !t.adulte);
+  app.innerHTML = `
+    <div class="carte">
+      <h1>Welcome! مرحبًا 👋</h1>
+      ${MODE_ADULTES ? `<p>هذا الاختبار <b>ليس امتحانًا</b>: هدفه إيجاد درس الإنجليزية المناسب لك. تصبح الأسئلة أصعب فأصعب، وهذا أمر طبيعي.
+      إذا كنت لا تعرف الجواب، اختر <b>« ${h(JNSP)} »</b> بدل التخمين.</p>
+      <p class="mut">ستقرأ وتستمع وتكتب وتتحدث بالإنجليزية (يلزم ميكروفون). المدة: من 30 إلى 50 دقيقة. ممنوع استعمال القاموس أو المترجم أو الذكاء الاصطناعي.</p>` : `<p>هذا الاختبار <b>ليس علامة</b>: هدفه إيجاد الفوج المناسب لك. تصبح الأسئلة أصعب فأصعب، وهذا أمر عادي.
+      إذا كنت لا تعرف، اختر <b>« ${h(JNSP)} »</b> بدل التخمين.</p>
+      <p class="mut">ستقرأ وتستمع وتكتب وتتحدث بالإنجليزية (يلزم ميكروفون). المدة: من 30 إلى 50 دقيقة. ممنوع استعمال القاموس أو المترجم أو الذكاء الاصطناعي.</p>`}
+      ${SR ? '' : '<p class="erreur">⚠️ هذا المتصفح لا يسمح بالاختبار الشفهي الآلي. استعمل Google Chrome إن أمكن.</p>'}
+    </div>
+    <div class="carte">
+      <h2>${MODE_ADULTES ? '1. مستواك في الإنجليزية' : '1. اختر اختبارك'}</h2>
+      <div class="tests">${etat.tests.map(t => `<button data-t="${t.id}"><b>${h(t.nom)}</b><span class="mut">${h(t.public)}</span></button>`).join('')}</div>
+      <label class="champ cache" id="zoneEstime" style="margin-top:14px"><span>مستواك في الإنجليزية (تقدير) · Your estimated level</span>
+        <select id="estime"><option value="1">🤷 لا أعرف / I don’t know</option><option value="2">مبتدئ: أعرف القليل من الإنجليزية أو لا شيء / Beginner</option><option value="3">متوسط: أتدبّر أمري / Intermediate</option></select></label>
+      <label class="champ cache" id="zoneVersion" style="margin-top:14px"><span>Version du test <span class="mut">(à régler par l’accueil seulement si un frère, une sœur ou un ami a déjà passé le test)</span></span>
+        <select id="version"><option value="">🎲 Au hasard (conseillé)</option><option value="1">Test 1</option><option value="2">Test 2</option><option value="3">Test 3</option></select></label>
+    </div>
+    <div class="carte">
+      <h2>${MODE_ADULTES ? '2. معلوماتك' : '2. معلوماتك'}</h2>
+      <label class="champ"><span>🔑 رمز الدخول ${MODE_ADULTES ? '(يصلك في رسالة من City School)' : '(يعطيه لك أستاذك)'}</span><input type="text" id="code" autocomplete="off"></label>
+      <label class="champ"><span>الاسم / First name</span><input type="text" id="prenom" autocomplete="off"></label>
+      <label class="champ"><span>اللقب / Last name</span><input type="text" id="nom" autocomplete="off"></label>
+      <label class="champ"><span id="lblClasse">القسم / School year</span><select id="classe"><option value="">— اختر اختبارك أولًا —</option></select></label>
+      <label class="champ"><span>أجري الاختبار…</span><select id="mode"><option>في City School</option><option>عن بُعد (بالفيديو)</option><option>في المنزل</option></select></label>
+      <label class="champ"><span>اسم الأستاذ (اختياري)</span><input type="text" id="prof" autocomplete="off"></label>
+      <button class="btn or" id="go">ابدأ الاختبار ←</button>
+      <div class="erreur" id="err"></div>
+    </div>`;
+  app.querySelectorAll('.tests button').forEach(b => b.onclick = () => {
+    app.querySelectorAll('.tests button').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+    etat.testChoisi = b.dataset.t;
+    const t = etat.tests.find(x => x.id === b.dataset.t);
+    $('#classe').innerHTML = t.classes.map(c => `<option>${h(c)}</option>`).join('');
+    $('#zoneEstime').classList.toggle('cache', !t.adulte);
+    $('#zoneVersion').classList.add('cache');
+    $('#lblClasse').textContent = t.adulte ? 'الصفة (طالب، موظف، وليّ…) / Profile' : 'القسم / School year';
+  });
+  if (MODE_ADULTES) {   // un seul test : présélectionné, les cartes sont masquées
+    const b = app.querySelector('.tests button');
+    if (b) b.click();
+    app.querySelector('.tests').classList.add('cache');
+  }
+  $('#go').onclick = demarrer;
+}
+
+async function demarrer() {
+  const err = $('#err'); err.textContent = '';
+  if (!etat.testChoisi) { err.textContent = 'اختر اختبارك (الابتدائي، المتوسط، الثانوي أو الكبار).'; return; }
+  const v = id => $('#' + id).value.trim();
+  if (!v('code') || !v('prenom') || !v('nom')) { err.textContent = 'اكتب الرمز واسمك ولقبك.'; return; }
+  $('#go').disabled = true; $('#go').textContent = 'جارٍ التحميل…';
+  let r;
+  try { r = await api({ action:'start', test:etat.testChoisi, code:v('code'), prenom:v('prenom'), nom:v('nom'), classe:v('classe'), mode:v('mode'), prof:v('prof'), version: (etat.tests.find(x => x.id === etat.testChoisi) || {}).adulte ? $('#estime').value : $('#version').value }); }
+  catch (e) { r = { ok:false, erreur:'تعذّر الاتصال. أعد المحاولة.' }; }
+  if (!r.ok) { err.textContent = r.erreur; $('#go').disabled = false; $('#go').textContent = 'ابدأ الاختبار ←'; return; }
+  etat.session = r.session; etat.test = r.test;
+  construirePages();
+  window.onbeforeunload = () => 'لم تُنهِ اختبارك بعد.';
+  $('#nav').classList.remove('cache');
+  afficherPage(0);
+}
+
+/* ========================= PAGES ========================= */
+/* Ordre des parties (retour de Samy) : on commence par la langue et la lecture, l’écoute vient ensuite. */
+const ORDRE_PARTIES = { LANG: 0, CE: 1, CO: 2 };
+function construirePages() {
+  const p = [];
+  const secs = etat.test.sections.slice().sort((a, b) => (ORDRE_PARTIES[a.comp] ?? 9) - (ORDRE_PARTIES[b.comp] ?? 9));
+  secs.forEach((s0, k) => {
+    const sec = Object.assign({}, s0, { titre: String(s0.titre).replace(/\d+\.\s/, (k + 1) + '. ') });
+    if (sec.pageParGroupe) sec.groupes.forEach((g, i) => p.push({ type:'qcm', sec, groupes:[g], rang:i+1, nb:sec.groupes.length }));
+    else p.push({ type:'qcm', sec, groupes:sec.groupes });
+  });
+  p.push({ type:'ecrit' });
+  p.push({ type:'oral' });
+  etat.pages = p;
+}
+
+function afficherPage(i) {
+  etat.page = i; window.scrollTo(0, 0);
+  const pg = etat.pages[i];
+  $('#barre div').style.width = Math.round(100 * i / etat.pages.length) + '%';
+  $('#pageinfo').textContent = 'الصفحة ' + (i + 1) + ' / ' + etat.pages.length;
+  $('#precedent').disabled = i === 0;
+  $('#suivant').textContent = i === etat.pages.length - 1 ? 'أرسل إجاباتي ✓' : 'التالي ←';
+  if (pg.type === 'qcm') pageQcm(pg);
+  else if (pg.type === 'ecrit') pageEcrit();
+  else pageOral();
+  if (etat.saut) { etat.saut = false; app.insertAdjacentHTML('afterbegin', '<div class="carte mut">👍 لا بأس: الجزء السابق أصبح صعبًا جدًّا، ننتقل مباشرة إلى الجزء التالي.</div>'); }
+}
+
+function pageQcm(pg) {
+  const titre = pg.sec.titre + (pg.nb > 1 ? ` (${pg.rang}/${pg.nb})` : '');
+  app.innerHTML = `<div class="carte"><h2>${h(titre)}</h2><p class="mut">${h(pg.sec.consigne.replace(/Your teacher reads each recording twice\.? ?|Écoute ton professeur\. Il lit chaque document 2 fois\. ?|\/ Le professeur lit chaque document 2 fois\./g, ''))}</p></div>` +
+    pg.groupes.map(g => `
+      <div class="carte">
+        ${g.titre ? `<h3 dir="auto">${h(g.titre)}</h3>` : ''}
+        ${g.audio ? `<div class="audio"><button class="btn" data-audio="${g.audio}">▶️ استمع / Listen</button><span class="mut" id="n_${g.audio}">مرّتان كحد أقصى</span></div>` : ''}
+        ${g.texte ? `<div class="texte" dir="auto">${h(g.texte)}</div>` : ''}
+        ${g.items.map(it => `
+          <div class="q" dir="auto">${h(it.q)}</div>
+          ${it.choix.map(c => `<label dir="auto" class="ch ${c === JNSP ? 'jnsp' : ''} ${etat.reponses[it.id] === c ? 'sel' : ''}"><input type="radio" name="${it.id}" value="${h(c)}" ${etat.reponses[it.id] === c ? 'checked' : ''}>${h(c)}</label>`).join('')}
+        `).join('')}
+      </div>`).join('') + '<div class="erreur" id="err"></div>';
+  app.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => {
+    etat.reponses[r.name] = r.value;
+    app.querySelectorAll(`input[name="${r.name}"]`).forEach(x => x.parentElement.classList.toggle('sel', x.checked));
+  });
+  app.querySelectorAll('[data-audio]').forEach(b => { majBoutonAudio(b); b.onclick = () => jouer(b); });
+}
+
+function majBoutonAudio(b) {
+  const id = b.dataset.audio, n = etat.ecoutes[id] || 0;
+  $('#n_' + id).textContent = n >= 2 ? 'انتهى الاستماع' : (n === 1 ? 'بقي استماع واحد' : 'بقي استماعان');
+  b.disabled = n >= 2;
+}
+
+async function jouer(b) {
+  const id = b.dataset.audio;
+  if ((etat.ecoutes[id] || 0) >= 2) return;
+  b.disabled = true; b.textContent = '⏳ جارٍ التحميل…';
+  try {
+    if (!etat.audios[id]) {
+      const r = await api({ action:'audio', session:etat.session, id });
+      if (!r.ok) throw new Error(r.erreur);
+      const bin = atob(r.data), buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      etat.audios[id] = URL.createObjectURL(new Blob([buf], { type:r.type }));
+    }
+    const a = new Audio(etat.audios[id]);
+    etat.ecoutes[id] = (etat.ecoutes[id] || 0) + 1;
+    b.textContent = '🔊 الاستماع جارٍ…';
+    a.onended = () => { b.textContent = '▶️ استمع / Listen'; majBoutonAudio(b); };
+    await a.play();
+  } catch (e) { b.disabled = false; b.textContent = '▶️ أعد المحاولة'; }
+}
+
+function pageEcrit() {
+  app.innerHTML = `<div class="carte"><h2>✍️ الكتابة · Writing</h2><p class="mut">اكتب مباشرة بالإنجليزية. النسخ واللصق معطّلان. يمكنك ترك المهمة 2 فارغة إذا كانت المهمة 1 صعبة.</p></div>` +
+    etat.test.ecrit.map((e, i) => `
+      <div class="carte"><h3 dir="auto">${h(e.titre)}</h3><p dir="auto" style="white-space:pre-line">${h(e.consigne)}</p>
+      <textarea dir="ltr" data-i="${i}" spellcheck="false" autocomplete="off">${h(etat.ecrit[i] || '')}</textarea>
+      <div class="mut" id="mots${i}"></div></div>`).join('');
+  app.querySelectorAll('textarea').forEach(t => {
+    const maj = () => { etat.ecrit[t.dataset.i] = t.value; const n = (t.value.match(/[A-Za-z’']+/g) || []).length; $('#mots' + t.dataset.i).textContent = n + ' كلمة'; };
+    t.oninput = maj; maj();
+    t.onpaste = t.ondrop = ev => { ev.preventDefault(); alert('النسخ واللصق معطّلان: اكتب بنفسك 🙂'); };
+  });
+}
+
+/* ========================= ORAL ========================= */
+let ecoute = null;
+const MAX_LECTURE = 3;
+/* Enregistrement de la voix (pour que le professeur puisse l’écouter) */
+const MIME_ENREG = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']
+  .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+let flux = null;
+async function ouvrirMicro() {
+  if (flux || !MIME_ENREG || !navigator.mediaDevices) return flux;
+  try { flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true } }); } catch (e) { flux = null; }
+  return flux;
+}
+function demarrerEnreg() {
+  if (!flux) return null;
+  try {
+    const morceaux = [], mr = new MediaRecorder(flux, { mimeType: MIME_ENREG, audioBitsPerSecond: 32000 });
+    mr.ondataavailable = e => { if (e.data && e.data.size) morceaux.push(e.data); };
+    const fini = new Promise(ok => { mr.onstop = () => ok(new Blob(morceaux, { type: MIME_ENREG.split(';')[0] })); });
+    mr.start(1000);
+    return () => { if (mr.state !== 'inactive') mr.stop(); return fini; };
+  } catch (e) { return null; }
+}
+function garderEnreg(id, p) { if (p) etat.enregP.push(p.then(b => { if (b && b.size > 1000) etat.enreg[id] = b; })); }
+function enBase64(b) { return new Promise(ok => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = () => ok(''); f.readAsDataURL(b); }); }
+function scoreLecture(phrase, texte) {
+  const mots = s => (s || '').toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
+  const dits = mots(texte);
+  return mots(phrase).filter(m => dits.indexOf(m) >= 0).length;
+}
+function pageOral() {
+  const o = etat.test.oral;
+  app.innerHTML = `
+    <div class="carte"><h2>🎤 التحدث · Speaking</h2>
+      <p>ستتحدث بالإنجليزية في الميكروفون. عندما يطلب المتصفح ذلك، اضغط على <b>« السماح » (Allow)</b> للميكروفون.</p>
+      <p class="mut">🔴 يُسجَّل صوتك: سيتمكن أستاذ الإنجليزية من الاستماع إليه. Your voice is recorded for your English teacher.</p>
+      ${SR ? '' : '<p class="erreur">⚠️ الاختبار الشفهي الآلي لا يعمل على هذا المتصفح (استعمل Google Chrome). يمكنك مع ذلك إرسال اختبارك.</p>'}
+      <div class="erreur" id="micerr"></div></div>
+    <div class="carte"><h3>أ. اقرأ بصوت عالٍ · Read aloud</h3><p class="mut">اضغط على 🎤، اقرأ الجملة بوضوح ثم انتظر. <b>3 محاولات كحد أقصى</b> لكل جملة: نحتفظ بأفضلها.</p>
+      ${o.lecture.map(l => `<div class="rec-zone ${etat.oral.lecture[l.id] ? 'fait' : ''}" id="z_${l.id}"><div class="texte" dir="ltr" style="font-size:19px">${h(l.phrase)}</div>
+        <p><button class="btn" data-lire="${l.id}" ${SR && (etat.essais[l.id] || 0) < MAX_LECTURE ? '' : 'disabled'}>${(etat.essais[l.id] || 0) >= MAX_LECTURE ? '✅ استُعملت المحاولات الثلاث' : (etat.essais[l.id] ? '🎤 أعد القراءة' : '🎤 اقرأ')}</button> <span class="mut" id="e_${l.id}">${etat.essais[l.id] ? 'المحاولة ' + etat.essais[l.id] + '/' + MAX_LECTURE : ''}</span></p><div class="transcr" dir="ltr" id="t_${l.id}">${h(etat.oral.lecture[l.id] || '')}</div></div>`).join('')}
+    </div>
+    <div class="carte"><h3>ب. أجب · Answer the questions</h3><p class="mut">اضغط على 🎤، أجب بالإنجليزية (حتى دقيقة واحدة)، ثم اضغط على ⏹. كوّن جملًا كاملة!</p>
+      ${o.libre.map(q => `<div class="rec-zone ${etat.oral.libre[q.id] ? 'fait' : ''}" id="z_${q.id}"><div class="q" dir="ltr">${h(q.question)}</div>
+        <p><button class="btn" data-rep="${q.id}" ${SR ? '' : 'disabled'}>🎤 أجب</button> <span class="mut" id="c_${q.id}"></span></p>
+        <div class="transcr" dir="ltr" id="t_${q.id}">${h((etat.oral.libre[q.id] || {}).texte || '')}</div></div>`).join('')}
+    </div>`;
+  app.querySelectorAll('[data-lire]').forEach(b => b.onclick = () => enregistrer(b, b.dataset.lire, false));
+  app.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => enregistrer(b, b.dataset.rep, true));
+}
+
+async function enregistrer(b, id, libre) {
+  if (ecoute) { ecoute.arreter(); return; }
+  if (b.dataset.attente) return;
+  b.dataset.attente = '1'; await ouvrirMicro(); delete b.dataset.attente;
+  const stopEnreg = demarrerEnreg();
+  const r = new SR(); r.lang = 'en-GB'; r.interimResults = true; r.continuous = libre; r.maxAlternatives = 1;
+  let final = '', actif = true, t0 = Date.now(), minuteur;
+  const zone = $('#t_' + id), cpt = $('#c_' + id);
+  const fin = () => {
+    actif = false; clearInterval(minuteur); ecoute = null;
+    b.classList.remove('rec'); b.textContent = libre ? '🎤 أعد' : '🎤 أعد القراءة';
+    const texte = final.trim();
+    const enreg = stopEnreg ? stopEnreg() : null;
+    if (libre) {
+      etat.oral.libre[id] = { texte, secondes: Math.round((Date.now() - t0) / 1000) };
+      if (texte) garderEnreg(id, enreg);
+      zone.textContent = texte || '(لم يُسمع شيء، أعد المحاولة بصوت أعلى)';
+    } else if (!texte) {
+      zone.textContent = etat.oral.lecture[id] || '(لم يُسمع شيء، أعد بصوت أعلى · هذه المحاولة لا تُحتسب)';
+      if (!etat.essais[id]) b.textContent = '🎤 اقرأ';
+    } else {
+      const n = (etat.essais[id] || 0) + 1; etat.essais[id] = n;
+      const phrase = ((etat.test.oral.lecture || []).find(l => l.id === id) || {}).phrase || '';
+      const avant = etat.oral.lecture[id];
+      if (!avant || scoreLecture(phrase, texte) >= scoreLecture(phrase, avant)) { etat.oral.lecture[id] = texte; garderEnreg(id, enreg); }
+      zone.textContent = etat.oral.lecture[id];
+      $('#e_' + id).textContent = 'المحاولة ' + n + '/' + MAX_LECTURE + (n > 1 ? ' · نحتفظ بأفضل محاولة' : '');
+      if (n >= MAX_LECTURE) { b.disabled = true; b.textContent = '✅ استُعملت المحاولات الثلاث'; }
+    }
+    $('#z_' + id).classList.toggle('fait', !!(libre ? texte : etat.oral.lecture[id]));
+    if (cpt) cpt.textContent = '';
+  };
+  r.onresult = ev => {
+    etat.oral.micro = true;
+    let prov = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      if (ev.results[i].isFinal) final += ' ' + ev.results[i][0].transcript; else prov += ev.results[i][0].transcript;
+    }
+    zone.textContent = (final + ' ' + prov).trim();
+  };
+  r.onerror = ev => {
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture') {
+      $('#micerr').textContent = '⚠️ الميكروفون مرفوض أو غير موجود. اسمح بالميكروفون (رمز 🔒 في شريط العنوان) ثم أعد المحاولة، أو أرسل اختبارك دون الشفهي.';
+      etat.oral.microRefuse = true; actif = false;
+    }
+  };
+  r.onend = () => { if (actif && libre && Date.now() - t0 < 60000) { try { r.start(); return; } catch (e) {} } fin(); };
+  ecoute = { arreter: () => { actif = false; r.stop(); } };
+  b.classList.add('rec'); b.textContent = libre ? '⏹ إنهاء' : '🎙️ أنا أستمع إليك…';
+  if (libre) minuteur = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); cpt.textContent = s + ' ث / 60 ث'; if (s >= 60) ecoute && ecoute.arreter(); }, 500);
+  try { r.start(); } catch (e) { fin(); }
+}
+
+/* ========================= NAVIGATION ========================= */
+$('#precedent').onclick = () => { if (ecoute) ecoute.arreter(); if (etat.page > 0) afficherPage(etat.page - 1); };
+$('#suivant').onclick = () => {
+  if (ecoute) ecoute.arreter();
+  const pg = etat.pages[etat.page];
+  if (pg.type === 'qcm') {
+    const manque = pg.groupes.some(g => g.items.some(it => !etat.reponses[it.id]));
+    if (manque) { $('#err').textContent = 'أجب عن كل الأسئلة (أو اختر « لا أعرف »).'; return; }
+    // Arrêt automatique : 2 pages de suite (textes ou écoutes) avec surtout « Je ne sais pas » → on saute la fin de cette partie.
+    const tropDur = q => { const its = q.groupes.flatMap(g => g.items); return its.filter(it => etat.reponses[it.id] === JNSP).length * 3 >= its.length * 2; };
+    const prec = etat.pages[etat.page - 1];
+    if (pg.nb > 1 && pg.rang >= 2 && pg.rang < pg.nb && prec && prec.sec === pg.sec && tropDur(pg) && tropDur(prec)) {
+      let j = etat.page + 1;
+      while (j < etat.pages.length && etat.pages[j].sec === pg.sec) {
+        etat.pages[j].groupes.forEach(g => g.items.forEach(it => { if (!etat.reponses[it.id]) etat.reponses[it.id] = JNSP; }));
+        j++;
+      }
+      etat.saut = true;
+      return afficherPage(j);
+    }
+  }
+  if (pg.type === 'oral') {
+    const o = etat.test.oral;
+    const faits = o.lecture.filter(l => etat.oral.lecture[l.id]).length + o.libre.filter(q => (etat.oral.libre[q.id] || {}).texte).length;
+    if (SR && !etat.oral.microRefuse && faits < o.lecture.length + o.libre.length &&
+        !confirm('لم تُكمل كل أجزاء الشفهي. هل تريد الإرسال رغم ذلك؟')) return;
+    return envoyer();
+  }
+  afficherPage(etat.page + 1);
+};
+
+async function envoyer() {
+  $('#nav').classList.add('cache');
+  $('#barre div').style.width = '100%';
+  app.innerHTML = '<div class="carte resultat"><h2>جارٍ حساب مستواك…</h2><div class="spinner"></div><p class="mut">لا تغلق الصفحة (حتى دقيقة واحدة).</p></div>';
+  let r, enreg = [];
+  try {
+    await Promise.all(etat.enregP);
+    for (const id of Object.keys(etat.enreg)) { const data = await enBase64(etat.enreg[id]); if (data) enreg.push({ id, type: etat.enreg[id].type, data }); }
+  } catch (e) { enreg = []; }
+  try { r = await api({ action:'submit', session:etat.session, reponses:etat.reponses, ecrit:etat.ecrit, oral:etat.oral, enreg }); }
+  catch (e) { r = { ok:false, erreur:'تعذّر الإرسال. لا تغلق الصفحة واتصل بأستاذك.' }; }
+  if (!r.ok) {
+    app.innerHTML = `<div class="carte"><p class="erreur">${h(r.erreur)}</p><button class="btn" id="re">أعد المحاولة</button></div>`;
+    $('#re').onclick = envoyer; return;
+  }
+  window.onbeforeunload = null;
+  if (flux) { flux.getTracks().forEach(tr => tr.stop()); flux = null; }
+  const R = r.resultat;
+  app.innerHTML = `
+    <div class="carte resultat">
+      <p class="mut">مستواك في الإنجليزية · Your English level</p>
+      <div class="grand">${h(R.final)}</div>
+      <p><b>${h(NIVEAUX[R.final] || '')}</b></p>
+      <p>${h(R.message || '')}</p>
+      ${R.test ? `<p class="mut">${h(R.test)}</p>` : ''}
+    </div>
+    <div class="carte"><h3>التفاصيل حسب المهارة</h3>
+      ${R.competences.map(c => `<div class="ligne"><span>${h(c.nom)}</span><span class="pastille">${h(c.niveau)}</span></div>`).join('')}
+      <p class="mut" style="margin-top:12px">✅ أُرسلت نتيجتك إلى City School. شكرًا وأحسنت! 🎉</p>
+    </div>
+    <div class="carte resultat">
+      <button class="btn or" id="nouveau">🔄 مترشح جديد</button>
+      <p class="mut">تعود الصفحة إلى البداية تلقائيًّا بعد دقيقتين.</p>
+    </div>`;
+  $('#nouveau').onclick = () => location.reload();
+  setTimeout(() => location.reload(), 120000);
+}
+
+accueil();
+</script>
+</body>
+</html>
