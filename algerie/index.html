@@ -52,9 +52,10 @@
   /* ===== City School Algérie : arabe (droite à gauche) + couleurs de l’Algérie ===== */
   :root { --gold:#006233; --gold-l:#e8f5ee; --dz-rouge:#d21034; }
   body { font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",system-ui,sans-serif; }
-  header { border-bottom:5px solid var(--dz-rouge); }
+  header { border-bottom:5px solid var(--dz-rouge); flex-wrap:wrap; row-gap:4px; }
   header .logo { direction:ltr; } header .logo span { color:#e0b040; }
-  header .logo span.dz { color:#fff; background:#006233; border:1px solid #fff; border-radius:6px; padding:1px 8px; font-size:14px; margin-left:8px; letter-spacing:.5px; }
+  header .logo span.dz { color:#fff; background:#006233; border:1px solid #fff; border-radius:6px; padding:1px 8px; font-size:14px; margin-left:8px; letter-spacing:.5px; display:inline-block; white-space:nowrap; }
+  header .logo { white-space:nowrap; }
   #barre { background:linear-gradient(90deg,#006233 0 50%,#ffffff 50% 100%); }
   .btn.or { color:#fff; } .tests button { text-align:start; }
   label.ch input { margin-right:0; margin-inline-end:8px; }
